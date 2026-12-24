@@ -349,46 +349,9 @@ function SurveyWizardContent() {
         {!done && isOverallStep && (
           <div className="px-4 sm:px-6 py-5 sm:py-7">
             <div className="text-center mb-4">
-              <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full mb-2">
                 Overall Experience
               </span>
-            </div>
-
-            {/* Compact Department Ratings Summary */}
-            {Object.keys(deptResponses).length > 0 && (
-              <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 mb-5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-                  Your Department Ratings
-                </p>
-                <div className="space-y-1.5">
-                  {departments.map((d, idx) => {
-                    const r = deptResponses[d.id]?.rating;
-                    if (!r) return null;
-                    return (
-                      <div
-                        key={d.id}
-                        className="flex items-center justify-between text-xs gap-2"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setStepIndex(idx)}
-                          className="text-slate-700 hover:text-teal-700 font-medium text-left truncate"
-                        >
-                          {d.name}
-                        </button>
-                        <span className="text-amber-500 font-bold shrink-0">
-                          {'★'.repeat(r)}
-                          {'☆'.repeat(5 - r)}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Question placed directly above the overall star selector */}
-            <div className="text-center mb-3">
               <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
                 Overall, how was your visit to {hospitalName}?
               </h2>
@@ -398,7 +361,7 @@ function SurveyWizardContent() {
             </div>
 
             {/* Overall 1-5 Star Selector */}
-            <div className="flex items-center justify-center gap-1.5 sm:gap-2 mb-3">
+            <div className="flex items-center justify-center gap-1.5 sm:gap-2 mb-4">
               {[1, 2, 3, 4, 5].map((starValue) => {
                 const active = starValue <= (overallHover || overallRating);
                 return (
@@ -435,7 +398,7 @@ function SurveyWizardContent() {
 
             {/* 1-3 Stars: Private Feedback Form */}
             {!isRedirecting && overallRating > 0 && overallRating <= 3 && (
-              <form onSubmit={handlePrivateSubmit} className="mt-5 space-y-3.5">
+              <form onSubmit={handlePrivateSubmit} className="mt-4 mb-5 space-y-3.5">
                 <div className="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 text-xs text-amber-900">
                   We&apos;re sorry your experience wasn&apos;t great. Please share
                   what went wrong so our hospital admin can resolve it right away.
@@ -491,6 +454,39 @@ function SurveyWizardContent() {
                   {submitting ? 'Submitting...' : 'Submit Private Feedback'}
                 </button>
               </form>
+            )}
+
+            {/* Compact Department Ratings Summary (below stars) */}
+            {!isRedirecting && Object.keys(deptResponses).length > 0 && (
+              <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 mt-4">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                  Your Department Ratings
+                </p>
+                <div className="space-y-1.5">
+                  {departments.map((d, idx) => {
+                    const r = deptResponses[d.id]?.rating;
+                    if (!r) return null;
+                    return (
+                      <div
+                        key={d.id}
+                        className="flex items-center justify-between text-xs gap-2"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setStepIndex(idx)}
+                          className="text-slate-700 hover:text-teal-700 font-medium text-left truncate"
+                        >
+                          {d.name}
+                        </button>
+                        <span className="text-amber-500 font-bold shrink-0">
+                          {'★'.repeat(r)}
+                          {'☆'.repeat(5 - r)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             )}
 
             {!isRedirecting && (
