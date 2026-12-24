@@ -136,9 +136,15 @@ function SurveyWizardContent() {
 
     if (value >= 4) {
       setIsRedirecting(true);
-      let redirectUrl = hospital?.google_review_url;
+      const googleUrl = hospital?.google_review_url;
+
+      // Open in a new tab synchronously on click so mobile/desktop browsers don't block the popup
+      if (googleUrl) {
+        window.open(googleUrl, '_blank', 'noopener,noreferrer');
+      }
+
       try {
-        const res = await fetch('/api/public/survey', {
+        await fetch('/api/public/survey', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -146,22 +152,12 @@ function SurveyWizardContent() {
             department_ratings: buildDepartmentPayload(),
           }),
         });
-        const json = await res.json();
-        if (json?.data?.redirect_url) {
-          redirectUrl = json.data.redirect_url;
-        }
       } catch {
-        // still redirect if google_review_url is configured
+        // ignore network errors after opening review tab
+      } finally {
+        setIsRedirecting(false);
+        setDone(true);
       }
-
-      setTimeout(() => {
-        if (redirectUrl) {
-          window.location.href = redirectUrl;
-        } else {
-          setIsRedirecting(false);
-          setDone(true);
-        }
-      }, 650);
     }
   };
 
@@ -517,9 +513,20 @@ function SurveyWizardContent() {
             </h2>
             <p className="text-sm text-slate-600 max-w-xs mx-auto leading-relaxed">
               {overallRating >= 4
-                ? `We truly appreciate your ${overallRating}-star overall rating for ${hospitalName}!`
+                ? `We truly appreciate your ${overallRating}-star overall rating for ${hospitalName}! Google Reviews has opened in a new tab.`
                 : `Your feedback has been sent directly to ${hospitalName} management along with your department ratings. We will look into it promptly.`}
             </p>
+            {overallRating >= 4 && hospital?.google_review_url && (
+              <a
+                href={hospital.google_review_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ backgroundColor: accentColor }}
+                className="inline-flex items-center justify-center mt-6 px-5 py-2.5 rounded-xl text-white text-sm font-semibold hover:opacity-95 transition"
+              >
+                Open Google Reviews
+              </a>
+            )}
           </div>
         )}
       </div>
