@@ -1,4 +1,6 @@
 import { Sequelize } from 'sequelize';
+import sqlite3 from 'sqlite3';
+import mysql2 from 'mysql2';
 import path from 'path';
 import fs from 'fs';
 
@@ -30,6 +32,7 @@ if (process.env.DATABASE_URL) {
   }
   sequelize = new Sequelize({
     dialect: 'sqlite',
+    dialectModule: sqlite3,
     storage: storagePath,
     logging: false,
   });
@@ -42,6 +45,7 @@ if (process.env.DATABASE_URL) {
       host: process.env.DB_HOST || '127.0.0.1',
       port: Number(process.env.DB_PORT || 3306),
       dialect,
+      dialectModule: mysql2,
       logging: false,
       timezone: '+05:30',
     }
