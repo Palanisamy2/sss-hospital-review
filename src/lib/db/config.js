@@ -6,10 +6,23 @@ const dialect = process.env.DB_DIALECT || 'sqlite';
 
 let sequelize;
 
-if (dialect === 'sqlite') {
+if (process.env.DATABASE_URL) {
+  sequelize = new Sequelize(process.env.DATABASE_URL, {
+    logging: false,
+    dialectOptions: {
+      ssl: {
+        require: true,
+        rejectUnauthorized: false,
+      },
+    },
+  });
+} else if (dialect === 'sqlite') {
+  const defaultStorage = process.env.VERCEL
+    ? '/tmp/sss_hospital.sqlite'
+    : './data/sss_hospital.sqlite';
   const storagePath = path.resolve(
     process.cwd(),
-    process.env.DB_STORAGE || './data/sss_hospital.sqlite'
+    process.env.DB_STORAGE || defaultStorage
   );
   const dir = path.dirname(storagePath);
   if (!fs.existsSync(dir)) {

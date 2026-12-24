@@ -19,6 +19,15 @@ export async function POST(request) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
+    if (process.env.VERCEL) {
+      const mime = file.type || 'image/png';
+      const dataUrl = `data:${mime};base64,${buffer.toString('base64')}`;
+      return NextResponse.json({
+        success: true,
+        url: dataUrl,
+      });
+    }
+
     const ext = path.extname(file.name || '.png') || '.png';
     const filename = `hospital-logo-${Date.now()}${ext}`;
     const uploadDir = path.resolve(process.cwd(), 'public', 'uploads');
