@@ -196,35 +196,35 @@ function SurveyWizardContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-teal-50/90 via-slate-50 to-slate-100 flex flex-col items-center justify-center px-4 py-8">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 overflow-hidden">
+    <div className="min-h-[100dvh] bg-gradient-to-b from-teal-50/90 via-slate-50 to-slate-100 flex flex-col items-center justify-center px-3 sm:px-4 py-5 sm:py-8">
+      <div className="w-full max-w-md bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 overflow-hidden">
         {/* Hospital Header */}
         <div
-          className="px-6 py-5 text-center text-white"
+          className="px-4 sm:px-6 py-4 sm:py-5 text-center text-white"
           style={{ backgroundColor: accentColor }}
         >
           {hospital?.logo_url ? (
-            <div className="bg-white rounded-xl p-2 inline-block mb-2 shadow-sm">
+            <div className="bg-white rounded-xl p-1.5 sm:p-2 inline-block mb-2 shadow-sm">
               <img
                 src={hospital.logo_url}
                 alt={hospitalName}
-                className="h-11 w-auto object-contain mx-auto"
+                className="h-10 sm:h-11 w-auto object-contain mx-auto"
               />
             </div>
           ) : (
-            <div className="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center mx-auto mb-2 font-extrabold text-lg">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center mx-auto mb-1.5 font-extrabold text-lg">
               {hospitalName.charAt(0)}
             </div>
           )}
-          <h1 className="text-lg font-bold tracking-tight">{hospitalName}</h1>
-          <p className="text-xs opacity-90 mt-0.5">
+          <h1 className="text-base sm:text-lg font-bold tracking-tight">{hospitalName}</h1>
+          <p className="text-[11px] sm:text-xs opacity-90 mt-0.5">
             Patient Experience Feedback
           </p>
         </div>
 
         {/* Progress Bar */}
         {!done && (
-          <div className="px-6 pt-4">
+          <div className="px-4 sm:px-6 pt-4">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
               <span>
                 {isOverallStep
@@ -247,12 +247,12 @@ function SurveyWizardContent() {
 
         {/* Department Steps (Page 1 .. N) */}
         {!done && !isOverallStep && currentDept && (
-          <div className="px-6 py-7">
-            <div className="text-center mb-6">
+          <div className="px-4 sm:px-6 py-6 sm:py-7">
+            <div className="text-center mb-5 sm:mb-6">
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-3 py-1 rounded-full mb-2">
                 Department {stepIndex + 1} of {departments.length}
               </span>
-              <h2 className="text-xl font-extrabold text-slate-900 leading-snug">
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
                 {currentDept.name}
               </h2>
               {currentDept.description && (
@@ -262,7 +262,7 @@ function SurveyWizardContent() {
               )}
             </div>
 
-            <div className="flex items-center justify-center gap-2 mb-2">
+            <div className="flex items-center justify-center gap-1.5 sm:gap-2 mb-2">
               {[1, 2, 3, 4, 5].map((starValue) => {
                 const active =
                   starValue <= (hoverStar || currentDeptResp.rating);
@@ -274,10 +274,10 @@ function SurveyWizardContent() {
                     onMouseEnter={() => setHoverStar(starValue)}
                     onMouseLeave={() => setHoverStar(0)}
                     aria-label={`Rate ${currentDept.name} ${starValue} out of 5`}
-                    className="p-1.5 rounded-xl transition-transform duration-150 hover:scale-110 active:scale-95"
+                    className="p-1.5 rounded-xl transition-transform duration-150 hover:scale-110 active:scale-95 touch-manipulation"
                   >
                     <Star
-                      className={`w-10 h-10 transition-colors ${
+                      className={`w-9 h-9 sm:w-10 sm:h-10 transition-colors ${
                         active
                           ? 'text-amber-400 fill-amber-400'
                           : 'text-slate-200 fill-slate-100'
@@ -294,13 +294,13 @@ function SurveyWizardContent() {
                 : 'Tap a star to rate this department'}
             </p>
 
-            <div className="mb-6">
+            <div className="mb-5 sm:mb-6">
               <input
                 type="text"
                 value={currentDeptResp.comment}
                 onChange={(e) => setDeptComment(currentDept.id, e.target.value)}
                 placeholder={`Optional note for ${currentDept.name}...`}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
             </div>
 
@@ -309,7 +309,7 @@ function SurveyWizardContent() {
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="inline-flex items-center gap-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 touch-manipulation"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   Back
@@ -322,7 +322,7 @@ function SurveyWizardContent() {
                 <button
                   type="button"
                   onClick={handleSkipDept}
-                  className="inline-flex items-center gap-1 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100"
+                  className="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 touch-manipulation"
                 >
                   Skip
                   <SkipForward className="w-3.5 h-3.5" />
@@ -333,7 +333,7 @@ function SurveyWizardContent() {
                   onClick={handleNextDept}
                   disabled={!currentDeptResp.rating}
                   style={{ backgroundColor: accentColor }}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-white text-xs font-bold hover:opacity-95 transition disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl text-white text-xs font-bold hover:opacity-95 transition disabled:opacity-40 touch-manipulation"
                 >
                   {stepIndex === departments.length - 1
                     ? 'Final Review'
@@ -347,17 +347,11 @@ function SurveyWizardContent() {
 
         {/* Final Step: Overall Hospital Rating */}
         {!done && isOverallStep && (
-          <div className="px-6 py-7">
-            <div className="text-center mb-5">
-              <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full mb-2">
+          <div className="px-4 sm:px-6 py-5 sm:py-7">
+            <div className="text-center mb-4">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full">
                 Overall Experience
               </span>
-              <h2 className="text-xl font-extrabold text-slate-900">
-                Overall, how was your visit to {hospitalName}?
-              </h2>
-              <p className="text-xs text-slate-500 mt-1">
-                Select your overall star rating below
-              </p>
             </div>
 
             {/* Compact Department Ratings Summary */}
@@ -373,12 +367,12 @@ function SurveyWizardContent() {
                     return (
                       <div
                         key={d.id}
-                        className="flex items-center justify-between text-xs"
+                        className="flex items-center justify-between text-xs gap-2"
                       >
                         <button
                           type="button"
                           onClick={() => setStepIndex(idx)}
-                          className="text-slate-700 hover:text-teal-700 font-medium text-left truncate pr-2"
+                          className="text-slate-700 hover:text-teal-700 font-medium text-left truncate"
                         >
                           {d.name}
                         </button>
@@ -393,8 +387,18 @@ function SurveyWizardContent() {
               </div>
             )}
 
+            {/* Question placed directly above the overall star selector */}
+            <div className="text-center mb-3">
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
+                Overall, how was your visit to {hospitalName}?
+              </h2>
+              <p className="text-xs text-slate-500 mt-1">
+                Select your overall star rating below
+              </p>
+            </div>
+
             {/* Overall 1-5 Star Selector */}
-            <div className="flex items-center justify-center gap-2 mb-3">
+            <div className="flex items-center justify-center gap-1.5 sm:gap-2 mb-3">
               {[1, 2, 3, 4, 5].map((starValue) => {
                 const active = starValue <= (overallHover || overallRating);
                 return (
@@ -408,10 +412,10 @@ function SurveyWizardContent() {
                     }
                     onMouseLeave={() => !isRedirecting && setOverallHover(0)}
                     aria-label={`Overall rating ${starValue} out of 5`}
-                    className="p-1.5 rounded-xl transition-transform duration-150 hover:scale-110 active:scale-95"
+                    className="p-1.5 rounded-xl transition-transform duration-150 hover:scale-110 active:scale-95 touch-manipulation"
                   >
                     <Star
-                      className={`w-11 h-11 transition-colors ${
+                      className={`w-10 h-10 sm:w-11 sm:h-11 transition-colors ${
                         active
                           ? 'text-amber-400 fill-amber-400'
                           : 'text-slate-200 fill-slate-100'
@@ -425,7 +429,7 @@ function SurveyWizardContent() {
             {isRedirecting && (
               <div className="py-4 flex items-center justify-center gap-2 text-sm font-semibold text-teal-800">
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Thank you! Taking you to Google Reviews...
+                Thank you! Opening Google Reviews...
               </div>
             )}
 
@@ -448,7 +452,7 @@ function SurveyWizardContent() {
                     onChange={(e) => setOverallComment(e.target.value)}
                     disabled={submitting}
                     placeholder="Please describe your concern..."
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
                   />
                 </div>
 
@@ -459,7 +463,7 @@ function SurveyWizardContent() {
                     onChange={(e) => setPatientName(e.target.value)}
                     disabled={submitting}
                     placeholder="Your Name (Optional)"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
                   />
                   <input
                     type="tel"
@@ -467,7 +471,7 @@ function SurveyWizardContent() {
                     onChange={(e) => setPatientPhone(e.target.value)}
                     disabled={submitting}
                     placeholder="Phone (Optional)"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
                   />
                 </div>
 
@@ -481,7 +485,7 @@ function SurveyWizardContent() {
                   type="submit"
                   disabled={submitting}
                   style={{ backgroundColor: accentColor }}
-                  className="w-full py-3 rounded-xl text-white font-semibold text-sm hover:opacity-95 transition disabled:opacity-60 flex items-center justify-center gap-2"
+                  className="w-full py-3 rounded-xl text-white font-semibold text-sm hover:opacity-95 transition disabled:opacity-60 flex items-center justify-center gap-2 touch-manipulation"
                 >
                   {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                   {submitting ? 'Submitting...' : 'Submit Private Feedback'}
@@ -494,7 +498,7 @@ function SurveyWizardContent() {
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 touch-manipulation"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   Back to Departments
@@ -506,32 +510,21 @@ function SurveyWizardContent() {
 
         {/* Confirmation Screen */}
         {done && (
-          <div className="px-6 py-12 text-center">
+          <div className="px-5 sm:px-6 py-10 sm:py-12 text-center">
             <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-slate-900 mb-2">
               Thank You!
             </h2>
             <p className="text-sm text-slate-600 max-w-xs mx-auto leading-relaxed">
               {overallRating >= 4
-                ? `We truly appreciate your ${overallRating}-star overall rating for ${hospitalName}! Google Reviews has opened in a new tab.`
+                ? `We truly appreciate your ${overallRating}-star overall rating for ${hospitalName}!`
                 : `Your feedback has been sent directly to ${hospitalName} management along with your department ratings. We will look into it promptly.`}
             </p>
-            {overallRating >= 4 && hospital?.google_review_url && (
-              <a
-                href={hospital.google_review_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ backgroundColor: accentColor }}
-                className="inline-flex items-center justify-center mt-6 px-5 py-2.5 rounded-xl text-white text-sm font-semibold hover:opacity-95 transition"
-              >
-                Open Google Reviews
-              </a>
-            )}
           </div>
         )}
       </div>
 
-      <p className="mt-6 text-xs text-slate-400">
+      <p className="mt-5 text-xs text-slate-400 text-center">
         {hospitalName} • Patient Experience &amp; Quality Care
       </p>
     </div>

@@ -49,19 +49,19 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/review?preview=1"
-              className="text-sm font-medium text-teal-700 hover:text-teal-800 px-3 py-1.5 rounded-lg hover:bg-teal-50 transition"
+              className="hidden sm:inline-block text-sm font-medium text-teal-700 hover:text-teal-800 px-3 py-1.5 rounded-lg hover:bg-teal-50 transition"
             >
               Start Review
             </Link>
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold bg-teal-700 text-white px-4 py-2 rounded-lg hover:bg-teal-800 transition shadow-sm"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-teal-700 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-teal-800 transition shadow-sm"
             >
               <ShieldCheck className="w-4 h-4" />
-              Admin Portal
+              Admin
             </Link>
           </div>
         </div>
