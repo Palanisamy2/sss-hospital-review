@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { Op } from 'sequelize';
 import { getAuthUser } from '@/lib/auth.js';
-import { ensureDbReady, Feedback, Department } from '@/lib/db/models/index.js';
+import {
+  ensureDbReady,
+  SurveySubmission,
+  Feedback,
+  Department,
+} from '@/lib/db/models/index.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,14 +22,11 @@ export async function GET(request) {
     const type = sp.get('type'); // 'private_feedback' | 'public_redirect' | null
     const departmentId = sp.get('department_id');
     const status = sp.get('status');
-    const rating = sp.get('rating');
     const search = sp.get('search')?.trim();
 
     const where = {};
     if (type) where.type = type;
-    if (departmentId && departmentId !== 'all') where.department_id = Number(departmentId);
     if (status && status !== 'all') where.status = status;
-    if (rating && rating !== 'all') where.rating = Number(rating);
 
     if (search) {
       where[Op.or] = [
@@ -34,10 +36,18 @@ export async function GET(request) {
       ];
     }
 
-    const [feedbacks, departments] = await Promise.all([
-      Feedback.findAll({
+    const [submissions, departments] = await Promise.all([
+      SurveySubmission.findAll({
         where,
-        include: [{ model: Department, as: 'department', attributes: ['id', 'name', 'slug'] }],
+        include: [
+          {
+            model: Feedback,
+            as: 'department_ratings',
+            include: [
+              { model: Department, as: 'department', attributes: ['id', 'name'] },
+            ],
+          },
+        ],
         order: [['created_at', 'DESC']],
       }),
       Department.findAll({
@@ -46,10 +56,19 @@ export async function GET(request) {
       }),
     ]);
 
+    const filtered =
+      departmentId && departmentId !== 'all'
+        ? submissions.filter((s) =>
+            (s.department_ratings || []).some(
+              (dr) => dr.department_id === Number(departmentId)
+            )
+          )
+        : submissions;
+
     return NextResponse.json({
       success: true,
       data: {
-        feedbacks,
+        submissions: filtered,
         departments,
       },
     });

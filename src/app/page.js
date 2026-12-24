@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import {
   Stethoscope,
-  QrCode,
   ShieldCheck,
   MessageSquareHeart,
   ArrowRight,
   Star,
+  CheckCircle2,
 } from 'lucide-react';
 import { ensureDbReady, Department, HospitalSettings } from '@/lib/db/models/index.js';
 
@@ -44,17 +44,17 @@ export default async function HomePage() {
                 {hospitalName}
               </span>
               <span className="text-xs text-slate-500 block">
-                Department-Wise Patient Feedback
+                Patient Feedback Portal
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             <Link
-              href="/review"
+              href="/review?preview=1"
               className="text-sm font-medium text-teal-700 hover:text-teal-800 px-3 py-1.5 rounded-lg hover:bg-teal-50 transition"
             >
-              Give Feedback
+              Start Review
             </Link>
             <Link
               href="/login"
@@ -67,71 +67,79 @@ export default async function HomePage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-100/80 text-teal-800 text-xs font-semibold mb-4">
             <MessageSquareHeart className="w-3.5 h-3.5" />
-            Under 1 Minute • No App • No Login Required
+            One QR • Under 1 Minute • No Login Required
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
-            Your Voice Helps {hospitalName} Serve You Better
+            Share Your Experience at {hospitalName}
           </h1>
           <p className="text-base sm:text-lg text-slate-600 mb-8">
-            Select the department you visited today to share your experience. Happy patients can share on Google, while any concern goes directly to hospital management for quick resolution.
+            Rate each hospital department step-by-step and finish with your overall rating. Happy patients are invited to share on Google, while any concern goes privately to hospital management.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/review"
-              className="inline-flex items-center gap-2 bg-teal-700 text-white font-semibold px-6 py-3 rounded-xl hover:bg-teal-800 transition shadow-md"
+              className="inline-flex items-center gap-2 bg-teal-700 text-white font-semibold px-7 py-3.5 rounded-xl hover:bg-teal-800 transition shadow-md"
             >
               <Star className="w-4 h-4 fill-current" />
-              Rate a Department
+              Start Patient Feedback
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/admin"
-              className="inline-flex items-center gap-2 bg-white text-slate-700 font-semibold px-6 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition"
+              className="inline-flex items-center gap-2 bg-white text-slate-700 font-semibold px-6 py-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition"
             >
-              Hospital Dashboard
+              Admin Dashboard
             </Link>
           </div>
         </div>
 
-        <section>
+        <section className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <Stethoscope className="w-5 h-5 text-teal-700" />
-              Hospital Departments
+              Departments Covered in the Feedback Flow
             </h2>
             <span className="text-xs font-medium text-slate-500">
-              {departments.length} active departments
+              {departments.length} steps + Overall Review
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {departments.map((dept) => (
-              <Link
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {departments.map((dept, index) => (
+              <div
                 key={dept.id}
-                href={`/review/${dept.qr_code}?preview=1`}
-                className="group bg-white rounded-2xl border border-slate-200 p-5 hover:border-teal-500 hover:shadow-md transition-all flex flex-col justify-between"
+                className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 flex items-start gap-3"
               >
+                <span className="w-6 h-6 rounded-full bg-teal-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  {index + 1}
+                </span>
                 <div>
-                  <div className="flex items-start justify-between gap-3 mb-2">
-                    <h3 className="font-bold text-slate-900 group-hover:text-teal-700 transition">
-                      {dept.name}
-                    </h3>
-                    <QrCode className="w-5 h-5 text-slate-400 group-hover:text-teal-600 shrink-0" />
-                  </div>
-                  <p className="text-sm text-slate-500 leading-relaxed">
-                    {dept.description || 'Share your feedback for this department.'}
-                  </p>
+                  <h3 className="font-bold text-slate-900 text-sm">{dept.name}</h3>
+                  {dept.description && (
+                    <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                      {dept.description}
+                    </p>
+                  )}
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-teal-700">
-                  <span>Open Department Review</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </Link>
+              </div>
             ))}
+          </div>
+
+          <div className="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              Final Overall 4–5★ → Google Review • 1–3★ → Private Hospital Admin Alert
+            </span>
+            <Link
+              href="/review"
+              className="font-semibold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1"
+            >
+              Open Feedback Flow <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </section>
       </main>

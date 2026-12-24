@@ -9,6 +9,10 @@ export const Feedback = sequelize.define(
       autoIncrement: true,
       primaryKey: true,
     },
+    submission_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
     department_id: {
       type: DataTypes.INTEGER,
       allowNull: false,

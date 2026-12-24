@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth.js';
-import { ensureDbReady, Feedback, Department } from '@/lib/db/models/index.js';
+import {
+  ensureDbReady,
+  SurveySubmission,
+  Feedback,
+  Department,
+} from '@/lib/db/models/index.js';
 
 const ALLOWED_STATUSES = ['new', 'in_progress', 'resolved'];
 
@@ -16,12 +21,20 @@ export async function PATCH(request, { params }) {
     const body = await request.json();
     const { status, admin_notes } = body;
 
-    const feedback = await Feedback.findByPk(id, {
-      include: [{ model: Department, as: 'department', attributes: ['id', 'name'] }],
+    const submission = await SurveySubmission.findByPk(id, {
+      include: [
+        {
+          model: Feedback,
+          as: 'department_ratings',
+          include: [
+            { model: Department, as: 'department', attributes: ['id', 'name'] },
+          ],
+        },
+      ],
     });
 
-    if (!feedback) {
-      return NextResponse.json({ error: 'Feedback not found' }, { status: 404 });
+    if (!submission) {
+      return NextResponse.json({ error: 'Submission not found' }, { status: 404 });
     }
 
     const updates = {};
@@ -37,14 +50,21 @@ export async function PATCH(request, { params }) {
       updates.admin_notes = admin_notes;
     }
 
-    await feedback.update(updates);
+    await submission.update(updates);
+
+    if (updates.status) {
+      await Feedback.update(
+        { status: updates.status, resolved_at: updates.resolved_at },
+        { where: { submission_id: submission.id } }
+      );
+    }
 
     return NextResponse.json({
       success: true,
-      data: feedback,
+      data: submission,
     });
   } catch (error) {
-    console.error('Update feedback error:', error);
+    console.error('Update submission error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

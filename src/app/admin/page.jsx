@@ -5,12 +5,11 @@ import Link from 'next/link';
 import {
   QrCode,
   Star,
-  ExternalLink,
   AlertTriangle,
-  CheckCircle2,
   TrendingUp,
   Loader2,
   ArrowRight,
+  ClipboardCheck,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -58,13 +57,19 @@ export default function AdminOverviewPage() {
 
   const kpis = [
     {
-      label: 'Total QR Scans',
+      label: 'Hospital QR Scans',
       value: summary.total_scans ?? 0,
       icon: QrCode,
       color: 'text-teal-700 bg-teal-50',
     },
     {
-      label: 'Average Rating',
+      label: 'Completed Reviews',
+      value: summary.total_surveys ?? 0,
+      icon: ClipboardCheck,
+      color: 'text-indigo-700 bg-indigo-50',
+    },
+    {
+      label: 'Avg Overall Rating',
       value: summary.avg_rating ? `${summary.avg_rating} ★` : '—',
       icon: Star,
       color: 'text-amber-600 bg-amber-50',
@@ -91,7 +96,7 @@ export default function AdminOverviewPage() {
             Hospital Feedback Overview
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            Department-wise QR scans, ratings, Google redirects, and complaint status.
+            Track overall hospital ratings and individual department scores collected from the single QR flow.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -100,7 +105,7 @@ export default function AdminOverviewPage() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
           >
             <QrCode className="w-4 h-4 text-teal-700" />
-            Print QR Cards
+            Hospital QR Card
           </Link>
           <Link
             href="/admin/inbox"
@@ -117,7 +122,7 @@ export default function AdminOverviewPage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {kpis.map((kpi) => {
           const Icon = kpi.icon;
           return (
@@ -126,7 +131,7 @@ export default function AdminOverviewPage() {
               className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs"
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                   {kpi.label}
                 </span>
                 <div className={`p-2 rounded-xl ${kpi.color}`}>
@@ -141,13 +146,13 @@ export default function AdminOverviewPage() {
         })}
       </div>
 
-      {/* Department-Wise Performance Table */}
+      {/* Department-Wise Ratings Breakdown */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <div>
-            <h2 className="font-bold text-slate-900">Department Breakdown</h2>
+            <h2 className="font-bold text-slate-900">Department-Wise Ratings</h2>
             <p className="text-xs text-slate-500">
-              Spot which department needs immediate attention
+              Scores given to each department during the step-by-step patient review
             </p>
           </div>
           <span className="text-xs font-medium text-slate-500">
@@ -160,13 +165,10 @@ export default function AdminOverviewPage() {
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
               <tr>
                 <th className="px-6 py-3 font-semibold">Department</th>
-                <th className="px-4 py-3 font-semibold text-center">QR Scans</th>
-                <th className="px-4 py-3 font-semibold text-center">Ratings</th>
+                <th className="px-4 py-3 font-semibold text-center">Total Ratings</th>
                 <th className="px-4 py-3 font-semibold text-center">Avg Rating</th>
-                <th className="px-4 py-3 font-semibold text-center">4–5★ Google</th>
-                <th className="px-4 py-3 font-semibold text-center">1–3★ Private</th>
-                <th className="px-4 py-3 font-semibold text-center">Open Issues</th>
-                <th className="px-6 py-3 font-semibold text-right">Actions</th>
+                <th className="px-4 py-3 font-semibold text-center">4–5★ Positive</th>
+                <th className="px-4 py-3 font-semibold text-center">1–3★ Needs Attention</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -180,15 +182,12 @@ export default function AdminOverviewPage() {
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-4 text-center font-medium text-slate-700">
-                    {dept.scan_count}
-                  </td>
-                  <td className="px-4 py-4 text-center text-slate-700">
+                  <td className="px-4 py-4 text-center text-slate-700 font-medium">
                     {dept.total_ratings}
                   </td>
                   <td className="px-4 py-4 text-center">
                     {dept.avg_rating > 0 ? (
-                      <span className="inline-flex items-center gap-1 font-semibold text-amber-600">
+                      <span className="inline-flex items-center gap-1 font-bold text-amber-600">
                         {dept.avg_rating}
                         <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                       </span>
@@ -198,35 +197,17 @@ export default function AdminOverviewPage() {
                   </td>
                   <td className="px-4 py-4 text-center">
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
-                      {dept.google_redirects}
+                      {dept.positive_count}
                     </span>
                   </td>
                   <td className="px-4 py-4 text-center">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
-                      {dept.private_count}
-                    </span>
-                  </td>
-                  <td className="px-4 py-4 text-center">
-                    {dept.open_complaints > 0 ? (
+                    {dept.low_count > 0 ? (
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700">
-                        {dept.open_complaints} open
+                        {dept.low_count}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-xs text-emerald-600 font-medium">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Clear
-                      </span>
+                      <span className="text-xs text-slate-400">0</span>
                     )}
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <Link
-                      href={`/review/${dept.qr_code}?preview=1`}
-                      target="_blank"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-900"
-                    >
-                      Preview
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </Link>
                   </td>
                 </tr>
               ))}
@@ -239,9 +220,11 @@ export default function AdminOverviewPage() {
       <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <div>
-            <h2 className="font-bold text-slate-900">Recent Private Complaints (1–3★)</h2>
+            <h2 className="font-bold text-slate-900">
+              Recent Private Complaints (Overall 1–3★)
+            </h2>
             <p className="text-xs text-slate-500">
-              Latest patient issues submitted privately
+              Includes each patient&apos;s department-wise star breakdown
             </p>
           </div>
           <Link
@@ -264,14 +247,14 @@ export default function AdminOverviewPage() {
                 key={item.id}
                 className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70"
               >
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full">
-                      {item.department_name}
+                    <span className="text-xs font-bold text-slate-900">
+                      Overall:
                     </span>
-                    <span className="text-xs font-semibold text-amber-600">
-                      {'★'.repeat(item.rating)}
-                      {'☆'.repeat(5 - item.rating)}
+                    <span className="text-xs font-bold text-amber-500">
+                      {'★'.repeat(item.overall_rating)}
+                      {'☆'.repeat(5 - item.overall_rating)}
                     </span>
                     <span
                       className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
@@ -281,9 +264,28 @@ export default function AdminOverviewPage() {
                       {STATUS_LABEL[item.status] || item.status}
                     </span>
                   </div>
+
                   <p className="text-sm text-slate-800 line-clamp-2">
                     &ldquo;{item.comment}&rdquo;
                   </p>
+
+                  {item.department_ratings?.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {item.department_ratings.map((dr, idx) => (
+                        <span
+                          key={idx}
+                          className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                            dr.rating <= 3
+                              ? 'bg-red-50 text-red-700 border-red-200'
+                              : 'bg-slate-50 text-slate-600 border-slate-200'
+                          }`}
+                        >
+                          {dr.department_name}: {dr.rating}★
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
                   <p className="text-xs text-slate-400">
                     {item.patient_name || 'Anonymous patient'} •{' '}
                     {new Date(item.created_at).toLocaleString()}

@@ -30,6 +30,10 @@ export const HospitalSettings = sequelize.define(
       type: DataTypes.STRING,
       defaultValue: '#0f766e',
     },
+    total_scans: {
+      type: DataTypes.INTEGER,
+      defaultValue: 0,
+    },
   },
   {
     tableName: 'hospital_settings',

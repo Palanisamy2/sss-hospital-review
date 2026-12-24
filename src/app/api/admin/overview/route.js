@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth.js';
-import { ensureDbReady, Department, Feedback } from '@/lib/db/models/index.js';
+import {
+  ensureDbReady,
+  HospitalSettings,
+  Department,
+  Feedback,
+  SurveySubmission,
+} from '@/lib/db/models/index.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,75 +19,89 @@ export async function GET() {
   try {
     await ensureDbReady();
 
-    const [departments, feedbacks] = await Promise.all([
+    const [hospital, departments, deptFeedbacks, submissions] = await Promise.all([
+      HospitalSettings.findByPk(1),
       Department.findAll({
         order: [['display_order', 'ASC'], ['id', 'ASC']],
       }),
       Feedback.findAll({
-        include: [{ model: Department, as: 'department', attributes: ['id', 'name', 'slug'] }],
+        include: [{ model: Department, as: 'department', attributes: ['id', 'name'] }],
+      }),
+      SurveySubmission.findAll({
+        include: [
+          {
+            model: Feedback,
+            as: 'department_ratings',
+            include: [{ model: Department, as: 'department', attributes: ['id', 'name'] }],
+          },
+        ],
         order: [['created_at', 'DESC']],
       }),
     ]);
 
-    const totalScans = departments.reduce((sum, d) => sum + (d.scan_count || 0), 0);
-    const totalRatings = feedbacks.length;
-    const avgRating =
-      totalRatings > 0
+    const totalScans = hospital?.total_scans || 0;
+    const totalSurveys = submissions.length;
+    const avgOverallRating =
+      totalSurveys > 0
         ? Number(
             (
-              feedbacks.reduce((sum, f) => sum + f.rating, 0) / totalRatings
+              submissions.reduce((sum, s) => sum + s.overall_rating, 0) /
+              totalSurveys
             ).toFixed(2)
           )
         : 0;
 
-    const googleRedirects = feedbacks.filter((f) => f.type === 'public_redirect').length;
-    const privateFeedbacks = feedbacks.filter((f) => f.type === 'private_feedback');
-    const openComplaints = privateFeedbacks.filter(
-      (f) => f.status === 'new' || f.status === 'in_progress'
+    const googleRedirects = submissions.filter(
+      (s) => s.type === 'public_redirect'
     ).length;
-    const newComplaints = privateFeedbacks.filter((f) => f.status === 'new').length;
+    const privateSubmissions = submissions.filter(
+      (s) => s.type === 'private_feedback'
+    );
+    const openComplaints = privateSubmissions.filter(
+      (s) => s.status === 'new' || s.status === 'in_progress'
+    ).length;
+    const newComplaints = privateSubmissions.filter(
+      (s) => s.status === 'new'
+    ).length;
 
     const departmentStats = departments.map((dept) => {
-      const deptFeedbacks = feedbacks.filter((f) => f.department_id === dept.id);
-      const count = deptFeedbacks.length;
+      const ratings = deptFeedbacks.filter((f) => f.department_id === dept.id);
+      const count = ratings.length;
       const avg =
         count > 0
           ? Number(
               (
-                deptFeedbacks.reduce((sum, f) => sum + f.rating, 0) / count
+                ratings.reduce((sum, f) => sum + f.rating, 0) / count
               ).toFixed(2)
             )
           : 0;
-      const redirects = deptFeedbacks.filter((f) => f.type === 'public_redirect').length;
-      const complaints = deptFeedbacks.filter((f) => f.type === 'private_feedback');
-      const open = complaints.filter(
-        (f) => f.status === 'new' || f.status === 'in_progress'
-      ).length;
+      const positiveCount = ratings.filter((f) => f.rating >= 4).length;
+      const lowCount = ratings.filter((f) => f.rating <= 3).length;
 
       return {
         id: dept.id,
         name: dept.name,
         slug: dept.slug,
-        qr_code: dept.qr_code,
         is_active: dept.is_active,
-        scan_count: dept.scan_count || 0,
         total_ratings: count,
         avg_rating: avg,
-        google_redirects: redirects,
-        private_count: complaints.length,
-        open_complaints: open,
+        positive_count: positiveCount,
+        low_count: lowCount,
       };
     });
 
-    const recentComplaints = privateFeedbacks.slice(0, 6).map((f) => ({
-      id: f.id,
-      department_id: f.department_id,
-      department_name: f.department?.name || 'Department',
-      rating: f.rating,
-      comment: f.comment,
-      patient_name: f.patient_name,
-      status: f.status,
-      created_at: f.created_at,
+    const recentComplaints = privateSubmissions.slice(0, 6).map((s) => ({
+      id: s.id,
+      overall_rating: s.overall_rating,
+      comment: s.comment,
+      patient_name: s.patient_name,
+      status: s.status,
+      created_at: s.created_at,
+      department_ratings: (s.department_ratings || []).map((dr) => ({
+        department_name: dr.department?.name || 'Department',
+        rating: dr.rating,
+        comment: dr.comment,
+      })),
     }));
 
     return NextResponse.json({
@@ -89,10 +109,10 @@ export async function GET() {
       data: {
         summary: {
           total_scans: totalScans,
-          total_ratings: totalRatings,
-          avg_rating: avgRating,
+          total_surveys: totalSurveys,
+          avg_rating: avgOverallRating,
           google_redirects: googleRedirects,
-          private_complaints: privateFeedbacks.length,
+          private_complaints: privateSubmissions.length,
           open_complaints: openComplaints,
           new_complaints: newComplaints,
         },

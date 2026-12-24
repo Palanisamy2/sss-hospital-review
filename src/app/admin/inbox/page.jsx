@@ -35,7 +35,7 @@ const STATUS_META = {
 
 export default function PrivateInboxPage() {
   const [loading, setLoading] = useState(true);
-  const [feedbacks, setFeedbacks] = useState([]);
+  const [submissions, setSubmissions] = useState([]);
   const [departments, setDepartments] = useState([]);
 
   const [statusFilter, setStatusFilter] = useState('all');
@@ -58,8 +58,8 @@ export default function PrivateInboxPage() {
       const res = await fetch(`/api/admin/feedback?${params.toString()}`);
       const json = await res.json();
       if (json.success) {
-        setFeedbacks(json.data.feedbacks);
-        setDepartments(json.data.departments);
+        setSubmissions(json.data.submissions || []);
+        setDepartments(json.data.departments || []);
       }
     } catch {
       toast.error('Failed to load private feedback inbox');
@@ -88,8 +88,8 @@ export default function PrivateInboxPage() {
       const json = await res.json();
       if (res.ok) {
         toast.success(`Marked as ${STATUS_META[newStatus].label}`);
-        setFeedbacks((prev) =>
-          prev.map((f) => (f.id === id ? { ...f, ...json.data } : f))
+        setSubmissions((prev) =>
+          prev.map((s) => (s.id === id ? { ...s, ...json.data } : s))
         );
       } else {
         toast.error(json.error || 'Update failed');
@@ -112,8 +112,8 @@ export default function PrivateInboxPage() {
       const json = await res.json();
       if (res.ok) {
         toast.success('Complaint updated');
-        setFeedbacks((prev) =>
-          prev.map((f) => (f.id === selected.id ? { ...f, ...json.data } : f))
+        setSubmissions((prev) =>
+          prev.map((s) => (s.id === selected.id ? { ...s, ...json.data } : s))
         );
         setSelected(null);
       } else {
@@ -130,14 +130,14 @@ export default function PrivateInboxPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">
-          Private Complaint Inbox (1–3★)
+          Private Complaint Inbox (Overall 1–3★)
         </h1>
         <p className="text-sm text-slate-500 mt-0.5">
-          Track and resolve negative patient feedback before it becomes a public issue.
+          View each patient&apos;s complaint alongside their department-by-department ratings and track resolution.
         </p>
       </div>
 
-      {/* Filters Bar */}
+      {/* Filters */}
       <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
         <div className="flex flex-wrap items-center gap-2">
           {[
@@ -192,7 +192,7 @@ export default function PrivateInboxPage() {
         <div className="flex items-center justify-center py-20">
           <Loader2 className="w-7 h-7 animate-spin text-teal-700" />
         </div>
-      ) : feedbacks.length === 0 ? (
+      ) : submissions.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
           <MessageSquare className="w-10 h-10 text-slate-300 mx-auto mb-3" />
           <p className="text-sm font-semibold text-slate-700">No complaints found</p>
@@ -202,7 +202,7 @@ export default function PrivateInboxPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {feedbacks.map((item) => {
+          {submissions.map((item) => {
             const meta = STATUS_META[item.status] || STATUS_META.new;
             const StatusIcon = meta.icon;
 
@@ -212,14 +212,14 @@ export default function PrivateInboxPage() {
                 className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-teal-300 transition shadow-xs"
               >
                 <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                  <div className="space-y-2 flex-1">
+                  <div className="space-y-2.5 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold bg-teal-50 text-teal-800 px-2.5 py-1 rounded-full">
-                        {item.department?.name || 'Department'}
+                      <span className="text-xs font-bold bg-slate-900 text-white px-2.5 py-0.5 rounded-full">
+                        Overall: {item.overall_rating}★
                       </span>
                       <span className="text-sm font-bold text-amber-500">
-                        {'★'.repeat(item.rating)}
-                        {'☆'.repeat(5 - item.rating)}
+                        {'★'.repeat(item.overall_rating)}
+                        {'☆'.repeat(5 - item.overall_rating)}
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ${meta.badge}`}
@@ -228,10 +228,7 @@ export default function PrivateInboxPage() {
                         {meta.label}
                       </span>
                       {item.email_alert_sent && (
-                        <span
-                          title="Email alert delivered to admin"
-                          className="inline-flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full"
-                        >
+                        <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
                           <MailCheck className="w-3 h-3 text-emerald-600" />
                           Alert Sent
                         </span>
@@ -241,6 +238,42 @@ export default function PrivateInboxPage() {
                     <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">
                       {item.comment || 'No written comment.'}
                     </p>
+
+                    {/* Department-by-department ratings */}
+                    {item.department_ratings?.length > 0 && (
+                      <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                          Department-Wise Ratings
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {item.department_ratings.map((dr) => (
+                            <div
+                              key={dr.id}
+                              className={`rounded-lg px-2.5 py-1.5 text-xs border ${
+                                dr.rating <= 3
+                                  ? 'bg-red-50/70 border-red-200 text-red-900'
+                                  : 'bg-white border-slate-200 text-slate-700'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2 font-semibold">
+                                <span className="truncate">
+                                  {dr.department?.name || 'Department'}
+                                </span>
+                                <span className="text-amber-500 shrink-0">
+                                  {'★'.repeat(dr.rating)}
+                                  {'☆'.repeat(5 - dr.rating)}
+                                </span>
+                              </div>
+                              {dr.comment && (
+                                <p className="text-[11px] text-slate-600 mt-0.5 italic">
+                                  &ldquo;{dr.comment}&rdquo;
+                                </p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
                     <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-1">
                       <span className="inline-flex items-center gap-1">
@@ -253,14 +286,12 @@ export default function PrivateInboxPage() {
                           {item.patient_phone}
                         </span>
                       )}
-                      <span>
-                        {new Date(item.created_at).toLocaleString()}
-                      </span>
+                      <span>{new Date(item.created_at).toLocaleString()}</span>
                     </div>
 
                     {item.admin_notes && (
-                      <div className="mt-2 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700">
-                        <span className="font-semibold text-slate-900">
+                      <div className="mt-2 bg-teal-50/60 border border-teal-200 rounded-xl p-3 text-xs text-slate-700">
+                        <span className="font-semibold text-teal-900">
                           Resolution Notes:{' '}
                         </span>
                         {item.admin_notes}
@@ -304,7 +335,8 @@ export default function PrivateInboxPage() {
                   Complaint #{selected.id}
                 </h2>
                 <p className="text-xs text-slate-500">
-                  {selected.department?.name} • {selected.rating}★
+                  Overall {selected.overall_rating}★ •{' '}
+                  {selected.patient_name || 'Anonymous'}
                 </p>
               </div>
               <button
@@ -343,7 +375,7 @@ export default function PrivateInboxPage() {
                   rows={4}
                   value={modalNotes}
                   onChange={(e) => setModalNotes(e.target.value)}
-                  placeholder="Record actions taken, staff contacted, or resolution details..."
+                  placeholder="Record actions taken, department head contacted, or resolution..."
                   className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
                 />
               </div>
